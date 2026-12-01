@@ -49,7 +49,7 @@ class LocalUpCommand extends Command
     /**
      * Execute the console command.
      */
-    public function handle(): void
+    public function handle(): int
     {
         $filesystem = new Filesystem;
 
@@ -58,14 +58,14 @@ class LocalUpCommand extends Command
         $process = Process::path($this->dockerPath);
 
         if (! $this->createDockerNetwork($process)) {
-            return;
+            return self::FAILURE;
         }
 
         if (! $this->createDatabaseDirectory($filesystem)) {
-            return;
+            return self::FAILURE;
         }
 
-        $this->createDockerContainers($process);
+        return $this->createDockerContainers($process);
     }
 
     private function createDockerNetwork(PendingProcess $process): bool
@@ -109,15 +109,19 @@ class LocalUpCommand extends Command
         return true;
     }
 
-    private function createDockerContainers(PendingProcess $process): void
+    private function createDockerContainers(PendingProcess $process): int
     {
         $result = $process->run('docker compose --project-name venton_local up -d --force-recreate');
 
         if ($result->failed()) {
             VentonHelper::getExitDetails($this, $result);
-        } else {
-            $this->info('Docker containers started successfully.');
+
+            return self::FAILURE;
         }
+
+        $this->info('Docker containers started successfully.');
+
+        return self::SUCCESS;
     }
 
     /**
