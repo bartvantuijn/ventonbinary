@@ -42,22 +42,26 @@ class LocalDownCommand extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         $process = Process::path($this->dockerPath);
 
-        $this->stopDockerContainers($process);
+        return $this->stopDockerContainers($process);
     }
 
-    private function stopDockerContainers(PendingProcess $process): void
+    private function stopDockerContainers(PendingProcess $process): int
     {
         $result = $process->run('docker compose --project-name venton_local down');
 
         if ($result->failed()) {
             VentonHelper::getExitDetails($this, $result);
-        } else {
-            $this->info('Docker containers stopped successfully.');
+
+            return self::FAILURE;
         }
+
+        $this->info('Docker containers stopped successfully.');
+
+        return self::SUCCESS;
     }
 
     /**

@@ -3,7 +3,7 @@
 namespace App\Helpers;
 
 use Illuminate\Console\Command;
-use Illuminate\Process\ProcessResult;
+use Illuminate\Contracts\Process\ProcessResult;
 
 class VentonHelper
 {
